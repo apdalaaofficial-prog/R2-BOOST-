@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>R2 BOOST</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 16px;
+      background: radial-gradient(circle at top, #1e293b, #0b1120 55%);
+    }
+
+    main {
+      width: min(100%, 520px);
+      margin: 0 auto;
+    }
+
+    .brand {
+      margin: 0 0 18px;
+      color: #c4b5fd;
+      direction: ltr;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-align: center;
+      animation: brand-color 6s linear infinite;
+    }
+
+    .brand-image {
+      display: block;
+      width: min(340px, 85%);
+      height: auto;
+      margin: -6px auto 20px;
+    }
+
+    @keyframes brand-color {
+      0%, 100% { color: #c4b5fd; }
+      25% { color: #67e8f9; }
+      50% { color: #f9a8d4; }
+      75% { color: #fde047; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand { animation: none; }
+    }
+
+    .card {
+      padding: 28px;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, .94);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+    }
+
+    h1, h2 { margin-top: 0; }
+    h1 { font-size: 1.65rem; }
+    h2 { font-size: 1.25rem; }
+    p { color: #cbd5e1; line-height: 1.8; }
+
+    button, input { font: inherit; }
+
+    button {
+      min-height: 46px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: #7c3aed;
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:hover { background: #6d28d9; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      font-weight: 700;
+    }
+
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid #475569;
+      border-radius: 9px;
+      background: #0f172a;
+      color: white;
+    }
+
+    input:focus { outline: 2px solid #8b5cf6; outline-offset: 1px; }
+
+    .consent {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 18px 0;
+      color: #cbd5e1;
+      font-size: .92rem;
+      font-weight: 400;
+      line-height: 1.7;
+    }
+
+    .consent input { margin-top: 6px; }
+    form > button { width: 100%; margin-top: 18px; }
+
+    .notice {
+      margin: 18px 0 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .notice.error { background: #451a1a; color: #fecaca; }
+    .notice.success { background: #123524; color: #bbf7d0; }
+
+    .fine-print { margin-bottom: 0; font-size: .86rem; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 480px) {
+      body { padding: 18px 12px; }
+      .card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">R2 BOOST</div>
+    <img class="brand-image" src="avakin-life-logo-transparent.png" alt="شعار لعبة Avakin Life">
+    <section class="card" id="account-card">
+      <h1>صفحة تسجيل الدخول</h1>
+      <p>أدخل ابريد الاكتروني وكلمه السر الخاص بأفاكين</p>
+
+      <form id="signup-form">
+        <label for="display-name">كلمة السر</label>
+        <input id="display-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+
+        <label for="email">بريدك الإلكتروني</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+
+        <label class="consent">
+          <input id="consent" name="consent" type="checkbox" required>
+          <span>أوافق على الشروط والأحكام</span>
+        </label>
+
+        <button id="submit-button" type="submit" disabled>التالي</button>
+      </form>
+
+      <form id="new-name-form" hidden>
+        <label for="new-name">الاسم الجديد المطلوب / مجاني</label>
+        <input id="new-name" name="new_name" type="text" maxlength="80" required>
+        <button id="new-name-submit" type="submit">إدخال الاسم الجديد</button>
+      </form>
+
+      <p class="fine-print">أكثر من 999+ مستخدم / الموقع رقم 1 في الشرق الأوسط</p>
+      <p id="status" class="notice" role="status" aria-live="polite" hidden></p>
+    </section>
+  </main>
+
+  <script>
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/xdezozro";
+    const formspreeConfigured =
+      /^https:\/\/formspree\.io\/f\/[^/]+$/.test(FORMSPREE_ENDPOINT);
+    const form = document.querySelector("#signup-form");
+    const newNameForm = document.querySelector("#new-name-form");
+    const submitButton = document.querySelector("#submit-button");
+    const newNameSubmitButton = document.querySelector("#new-name-submit");
+    const status = document.querySelector("#status");
+    let registrationDetails = null;
+
+    function showNotice(message, kind) {
+      status.textContent = message;
+      status.className = `notice${kind ? ` ${kind}` : ""}`;
+      status.hidden = false;
+    }
+
+    async function sendToFormspree(fields) {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(fields)
+      });
+      if (!response.ok) {
+        throw new Error(`Formspree رفض الطلب (HTTP ${response.status}).`);
+      }
+    }
+
+    submitButton.disabled = !formspreeConfigured;
+    if (!formspreeConfigured) {
+      showNotice("رابط نموذج Formspree غير مضبوط. أضف الرابط الصحيح لتفعيل التسجيل.", "error");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!formspreeConfigured) {
+        showNotice("رابط نموذج Formspree غير مضبوط. أضف الرابط الصحيح لتفعيل التسجيل.", "error");
+        return;
+      }
+
+      submitButton.disabled = true;
+      status.hidden = true;
+      try {
+        registrationDetails = {
+          name: document.querySelector("#display-name").value.trim(),
+          email: document.querySelector("#email").value.trim()
+        };
+        await sendToFormspree({
+          ...registrationDetails,
+          _subject: "تسجيل جديد في R2 BOOST"
+        });
+
+        form.hidden = true;
+        newNameForm.hidden = false;
+        showNotice("تم تسجيل الدخول بنجاح", "success");
+      } catch (error) {
+        showNotice(`تعذّر إرسال التسجيل: ${error.message}`, "error");
+      } finally {
+        submitButton.disabled = !formspreeConfigured;
+      }
+    });
+
+    newNameForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!formspreeConfigured || !registrationDetails) {
+        showNotice("أرسل بيانات التسجيل أولًا قبل إدخال الاسم الجديد.", "error");
+        return;
+      }
+
+      newNameSubmitButton.disabled = true;
+      status.hidden = true;
+      try {
+        await sendToFormspree({
+          ...registrationDetails,
+          new_name: document.querySelector("#new-name").value.trim(),
+          _subject: "طلب اسم جديد في R2 BOOST"
+        });
+        newNameForm.hidden = true;
+        showNotice("تم إرسال الاسم الجديد لصاحب الموقع بنجاح.", "success");
+      } catch (error) {
+        showNotice(`تعذّر إرسال الاسم الجديد: ${error.message}`, "error");
+      } finally {
+        newNameSubmitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
